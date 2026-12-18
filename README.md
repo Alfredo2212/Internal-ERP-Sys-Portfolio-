@@ -15,6 +15,7 @@ I am the **primary builder and system owner** of this codebase: design, implemen
 Focus areas I owned end-to-end include:
 
 - Multi-step approval workflows and role-based access grants
+- **Grant-only menu visibility** — desktop menus appear only from explicit per-user grants (no role fallback)
 - Finance / bookkeeping reporting and operational edit flows
 - Collections / asset-recovery operational modules
 - PDF and Excel document generation for business memos and reports
@@ -51,7 +52,7 @@ Approvals are request-driven: submit → multi-role review → approve/reject, w
 - **Backend:** Python, FastAPI (REST API, services, auth context)
 - **Data:** PostgreSQL (primary application DB), MySQL (ledger / operational sources)
 - **Documents:** PDF and Excel generation for memos, reports, and exports
-- **Access control:** Role-based permissions and workflow-driven approvals
+- **Access control:** Per-user menu grants (grant-only; no role fallback) plus workflow-driven approvals
 - **Delivery:** SQL migrations, scheduled jobs, audit-oriented logging patterns
 
 ---
@@ -59,12 +60,27 @@ Approvals are request-driven: submit → multi-role review → approve/reject, w
 ## Sample layout (this repo)
 
 ```text
-client/windows/sample_shell.py     # 1 Tkinter window stub
-backend/app/main.py                # minimal FastAPI app
-backend/app/routers/health.py      # 1 router stub
-backend/database/migrations/       # 1 sanitized example migration
-requirements.txt                   # public packages only
-.env.example                       # fake values only
+client/windows/sample_shell.py           # 1 Tkinter window stub
+client/utils/menu_access.py              # grant-only client gate (no role fallback)
+backend/app/main.py                      # minimal FastAPI app
+backend/app/routers/health.py            # liveness stub
+backend/app/routers/menus.py             # grant-only /menus demo
+backend/app/services/menu_grants.py      # visibility rules (grant-only)
+backend/tests/test_menu_grants.py        # unit tests for the pattern
+backend/database/migrations/             # sanitized sample migrations
+requirements.txt                         # public packages only
+.env.example                             # fake values only
+```
+
+### Vertical slice: grant-only menu visibility
+
+Menus are resolved from explicit per-user grant rows only. Passing a role name does **not** unlock menus. Try:
+
+```bash
+uvicorn backend.app.main:app --reload
+# GET /menus/mine?user_id=EMP001
+# GET /menus/mine?user_id=EMP001&role=direksi   # role is ignored
+pytest backend/tests/test_menu_grants.py -q
 ```
 
 Copy `.env.example` → `.env` for local experiments. Do not expect production behavior from these stubs.

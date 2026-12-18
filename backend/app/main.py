@@ -6,7 +6,7 @@ Real auth, domain routers, services, and employer-specific config are not includ
 
 from fastapi import FastAPI
 
-from backend.app.routers import health
+from backend.app.routers import health, menus
 
 app = FastAPI(
     title="Internal ERP Sample API",
@@ -15,6 +15,7 @@ app = FastAPI(
 )
 
 app.include_router(health.router)
+app.include_router(menus.router)
 
 
 @app.get("/")
